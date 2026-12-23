@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bass Scale">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Bass Scale Trainer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f31;--panel2:#1c2940;--line:#2b3a54;--muted:#9eacc2;--text:#f4f7fb;--green:#22c55e;--amber:#f59e0b;--blue:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a2b,#080d17 70%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:22px 18px 12px;max-width:760px;margin:auto}h1{font-size:25px;margin:0 0 5px;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:8px 14px 36px;display:grid;gap:13px}
+.card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 10px 25px #0002}
+h2{font-size:15px;margin:0 0 12px}.small{font-size:12px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:7px}.pill,select,button{font:inherit}.pill{border:1px solid var(--line);background:#101a2a;color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px}.pill.active{background:#174b34;border-color:#22c55e;color:#d9ffe6}
+select{width:100%;background:#101a2a;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notes{display:flex;flex-wrap:wrap;gap:8px}.note{width:43px;height:48px;border-radius:12px;background:#26344a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700}.note.root{background:#16834a}.note .deg{font-size:10px;opacity:.8;margin-top:2px}
+.formula{color:#c8d5e8;font-size:13px;line-height:1.6}.fretwrap{overflow-x:auto;padding-bottom:5px}.fretboard{min-width:560px;display:grid;gap:7px}.stringrow{display:grid;grid-template-columns:24px repeat(var(--frets),1fr);gap:3px;align-items:center}.stringname{font-weight:800;color:#cbd5e1;text-align:center}.fret{height:34px;border:1px solid #40516c;border-radius:6px;background:#101a2a;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6e7e96;position:relative}.fret.mark{background:#b96c0b;color:white;border-color:#fbbf24;font-weight:800}.fret.root{background:#16834a;border-color:#4ade80;color:white}.fretno{display:grid;grid-template-columns:24px repeat(var(--frets),1fr);gap:3px;margin-top:-3px}.fretno span{text-align:center;font-size:9px;color:#718096}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.primary{background:#16a34a;border:0;color:white;border-radius:12px;padding:12px 15px;font-weight:700}.secondary{background:#26344a;border:1px solid var(--line);color:white;border-radius:12px;padding:11px 14px}
+.quizbox{background:#101a2a;border-radius:14px;padding:14px}.question{font-size:17px;font-weight:700;margin:4px 0 13px}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.choice{padding:12px;border:1px solid var(--line);background:#1b2940;color:white;border-radius:10px}.choice:active{transform:scale(.98)}.result{min-height:22px;font-size:13px;margin-top:10px;color:#a7f3d0}
+footer{text-align:center;color:#66758b;font-size:11px;padding:5px}
+@media(min-width:650px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>🎸 Bass Scale Trainer</h1><div class="sub">スケールを覚えて、アドリブにつなげよう。</div></header>
+<main>
+<section class="card">
+<h2>① ルート音</h2><div class="pills" id="roots"></div>
+</section>
+<section class="card">
+<h2>② スケールの種類</h2><select id="scale">
+<option value="major">メジャースケール</option><option value="minor">ナチュラルマイナー</option><option value="pentatonic">マイナーペンタトニック</option><option value="blues">マイナーブルース</option><option value="dorian">ドリアン</option>
+</select>
+<p class="small" id="mood"></p>
+</section>
+<section class="card wide">
+<h2>③ 構成音</h2><div id="scaleTitle" style="font-size:23px;font-weight:800;margin-bottom:12px"></div><div class="notes" id="notes"></div><p class="formula" id="formula"></p>
+</section>
+<section class="card wide">
+<div class="grid2"><div><h2>④ 指板で確認</h2><div class="small">E・A・D・G弦の音を表示</div></div><div><select id="fretCount"><option value="12">12フレットまで</option><option value="15">15フレットまで</option><option value="20">20フレットまで</option></select></div></div>
+<div class="fretwrap" style="margin-top:14px"><div class="fretboard" id="fretboard"></div></div>
+<div class="small" style="margin-top:10px">🟢 ルート音　🟠 その他のスケール音</div>
+</section>
+<section class="card">
+<h2>⑤ 今日の練習</h2>
+<ol class="formula" style="padding-left:20px;margin-bottom:0"><li>ルート音を見つける</li><li>スケールを上昇して弾く</li><li>下りながら音の並びを覚える</li><li>ルート音に戻って終わる</li><li>好きな音をつないで短いフレーズを作る</li></ol>
+</section>
+<section class="card">
+<h2>⑥ 音名クイズ</h2><div class="quizbox"><div class="small">このスケールの第3音は？</div><div class="question" id="quizQuestion"></div><div class="choices" id="choices"></div><div class="result" id="result" aria-live="polite"></div><button class="secondary" id="next" style="margin-top:8px">次の問題</button></div>
+</section>
+</main>
+<footer>Bass Scale Trainer · Practice a little every day.</footer>
+<script>
+const chromatic=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const roots=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const scales={
+ major:{name:'メジャースケール',steps:[0,2,4,5,7,9,11],formula:'全・全・半・全・全・全・半',mood:'明るく安定した響き。メロディやコードの基本になるスケール。'},
+ minor:{name:'ナチュラルマイナー',steps:[0,2,3,5,7,8,10],formula:'全・半・全・全・半・全・全',mood:'落ち着いた、少し暗い響き。マイナーキーの基本。'},
+ pentatonic:{name:'マイナーペンタトニック',steps:[0,3,5,7,10],formula:'1・♭3・4・5・♭7',mood:'ロックやブルースで大活躍。まず覚えたい5音。'},
+ blues:{name:'マイナーブルース',steps:[0,3,5,6,7,10],formula:'1・♭3・4・♭5・5・♭7',mood:'ブルージーな響き。♭5が特徴的。'},
+ dorian:{name:'ドリアン',steps:[0,2,3,5,7,9,10],formula:'1・2・♭3・4・5・6・♭7',mood:'ファンキーで少し都会的。マイナー系のセッションにも。'}
+};
+let root='C',scale='major',fretCount=12,quizAnswer='';
+const $=id=>document.getElementById(id);
+function renderRoots(){ $('roots').innerHTML=roots.map(n=>`<button class="pill ${n===root?'active':''}" data-root="${n}">${n}</button>`).join('');document.querySelectorAll('[data-root]').forEach(b=>b.onclick=()=>{root=b.dataset.root;render()});}
+function current(){return scales[scale]}
+function getNotes(){let r=chromatic.indexOf(root);return current().steps.map(i=>chromatic[(r+i)%12])}
+function render(){renderRoots();let s=current(),ns=getNotes();$('scaleTitle').textContent=root+' '+s.name;$('notes').innerHTML=ns.map((n,i)=>`<div class="note ${i===0?'root':''}">${n}<span class="deg">${i===0?'R':s.steps[i]===3?'♭3':s.steps[i]===5?'4':s.steps[i]===7?'5':s.steps[i]===10?'♭7':s.steps[i]===11?'7':s.steps[i]===9?'6':s.steps[i]===2?'2':'♭5'}</span></div>`).join('');$('formula').textContent='音程：'+s.formula;$('mood').textContent=s.mood;renderFretboard();newQuestion();}
+function renderFretboard(){let s=current(),r=chromatic.indexOf(root),strings=[['E',4],['A',9],['D',2],['G',7]],html='';for(let [name,base] of strings){html+=`<div class="stringrow" style="--frets:${fretCount+1}"><span class="stringname">${name}</span>`;for(let f=0;f<=fretCount;f++){let n=chromatic[(base+f)%12],d=(base+f-r+12)%12,active=s.steps.includes(d);html+=`<div class="fret ${active?(d===0?'root':'mark'):''}">${active?n:''}</div>`}html+='</div>'}html+=`<div class="fretno" style="--frets:${fretCount+1}"><span></span>`;for(let f=0;f<=fretCount;f++)html+=`<span>${f}</span>`;html+='</div>';$('fretboard').innerHTML=html;}
+function newQuestion(){let ns=getNotes(),idx=Math.min(2,ns.length-1);quizAnswer=ns[idx];$('quizQuestion').textContent=root+' '+current().name+' の第'+(idx+1)+'音';let opts=[quizAnswer];while(opts.length<4){let n=chromatic[Math.floor(Math.random()*12)];if(!opts.includes(n))opts.push(n)}opts.sort(()=>Math.random()-.5);$('choices').innerHTML=opts.map(n=>`<button class="choice" data-choice="${n}">${n}</button>`).join('');$('result').textContent='';document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{$('result').textContent=b.dataset.choice===quizAnswer?'正解！その調子！ 🎉':'おしい！正解は '+quizAnswer+' だよ。';});}
+$('scale').onchange=e=>{scale=e.target.value;render()};$('fretCount').onchange=e=>{fretCount=Number(e.target.value);renderFretboard()};$('next').onclick=newQuestion;
+render();
+if('serviceWorker' in navigator){/* Online-first app: no offline cache is configured. */}
+</script>
+</body></html>
